@@ -1020,3 +1020,20 @@ header nav a[aria-current="page"]{background-size:100% 1px}
 .card-notes{margin:.5rem 0 0}
 .pv-notes{margin:-.4rem 0 1.25rem}
 .notes-label{margin-right:.4em;font-family:var(--mono);font-size:.75rem;letter-spacing:.08em}
+.pv-sheet{width:min(100%,840px)}
+.pv-body{grid-template-columns:clamp(200px,28vw,252px) minmax(0,1fr);align-items:start;gap:1.5rem clamp(1.5rem,4vw,2.5rem)}
+.pv-visual{margin:0}
+.pv-visual img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:var(--paper);border:1px solid var(--line-soft)}
+.pv-visual figcaption{margin:.5rem 0 0;font-size:.75rem;line-height:1.5;color:var(--muted)}
+.pv-info{min-width:0}
+.pv-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.pv-title-row .pv-num{flex:none;font-size:clamp(2.75rem,7vw,4.5rem);line-height:.9;margin-top:.1rem}
+.pv-info .pv-notes{margin:-.35rem 0 .45rem}
+.pv-spec{margin:0 0 1.2rem;font-family:var(--mono);font-size:.75rem;line-height:1.6;letter-spacing:.06em;color:var(--muted)}
+@media(prefers-color-scheme:dark){.pv-visual img{filter:brightness(.88)}}
+html[data-forced-dark] .pv-visual img{filter:brightness(.88)}
+@media(max-width:639px){
+  .pv-body{grid-template-columns:minmax(0,1fr);gap:1.1rem}
+  .pv-visual{width:min(176px,48vw)}
+  .pv-title-row .pv-num{order:0;font-size:2.75rem}
+}

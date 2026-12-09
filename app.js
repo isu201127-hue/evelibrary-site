@@ -35,9 +35,14 @@ if(sheet){
  const openSheet=link=>{
   if(link!==pinned)pinned=null;
   const card=link.closest('.product');opener=link;
-  const code=card.querySelector('.product-meta span').textContent.trim(),name=card.querySelector('h3').textContent.trim();
-  $('pv-code').textContent=code;$('pv-name').textContent=name;$('pv-num').textContent=code.replace('PAGE_','');
-  $('pv-num').style.viewTransitionName='page-'+code.replace('PAGE_',''); // 열려 있는 동안은 이 숫자가 그 이름을 갖는다
+  const code=card.querySelector('.product-meta span').textContent.trim(),name=card.querySelector('h3').textContent.trim(),num=code.replace('PAGE_','');
+  $('pv-code').textContent=code;$('pv-name').textContent=name;$('pv-num').textContent=num;
+  $('pv-num').style.viewTransitionName='page-'+num; // 열려 있는 동안은 이 숫자가 그 이름을 갖는다
+  const webp=$('pv-webp'),img=$('pv-img');
+  if(webp)webp.srcset='assets/instagram-'+num+'.webp';
+  if(img){img.src='assets/instagram-'+num+'.jpg';img.alt=code+' '+name+' 콘셉트 연출'}
+  const spec=$('pv-spec');
+  if(spec){const vol=card.dataset.volume||'';spec.textContent=vol;spec.hidden=!vol}
   $('pv-scene').textContent=card.querySelector('.card-scene').textContent.trim();
   const keys=card.querySelector('.card-notes');$('pv-notes').replaceChildren(...(keys?keys.cloneNode(true).childNodes:[]));$('pv-notes').hidden=!keys;
   const note=card.querySelector('template.card-note'); // 구절로 나눈 사본이 있으면 그것을 쓴다(줄이 뜻이 끊기는 곳에서만 꺾이게)
@@ -122,7 +127,7 @@ if(sheet){
 const igList=document.querySelector('.ig-list');
 if(igList){
  const load=()=>{igList.querySelectorAll('source[data-srcset]').forEach(s=>{s.srcset=s.dataset.srcset;s.removeAttribute('data-srcset')});igList.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})};
- if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();load()}},{rootMargin:'600px 0px'});io.observe(igList)}else load();
+ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();load()}},{rootMargin:'1400px 0px'});io.observe(igList)}else load();
 }
 
 // 첫 화면을 여는 빛(홈 화면에만 있다). 스크롤은 그대로 두고, 화면 위에 얹은 한 겹의 빛만 바꾼다.
