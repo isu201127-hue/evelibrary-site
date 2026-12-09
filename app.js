@@ -30,7 +30,22 @@ if(sheet){
  const root=document.documentElement,scrim=document.querySelector('#pv-scrim'),zone=sheet.querySelector('.pv-drag');
  const $=id=>document.getElementById(id);
  const others=()=>[...document.body.children].filter(el=>el!==sheet&&el!==scrim&&el.tagName!=='SCRIPT');
- let opener=null,pinned=null; // pinned: 번호 주소로 열린 그 한 장(닫거나 다른 향으로 넘기면 풀린다)
+ let opener=null,pinned=null,sheetImgReq=0; // pinned: 번호 주소로 열린 그 한 장(닫거나 다른 향으로 넘기면 풀린다)
+ const igAlts={};
+ document.querySelectorAll('.ig-list img').forEach(i=>{
+  const m=/instagram-(\d{3})\.jpg$/.exec(i.getAttribute('src')||i.dataset.src||'');
+  if(m&&i.alt)igAlts[m[1]]=i.alt;
+ });
+ const pvWebp=$('pv-webp'),pvImg=$('pv-img');
+ if(pvImg){
+  const revealImg=req=>{if(pvImg.dataset.req===req)pvImg.classList.remove('is-loading')};
+  pvImg.addEventListener('load',()=>{
+   const req=pvImg.dataset.req;
+   if(pvImg.decode)pvImg.decode().then(()=>revealImg(req),()=>revealImg(req));
+   else revealImg(req);
+  });
+  pvImg.addEventListener('error',()=>revealImg(pvImg.dataset.req));
+ }
  sheet.hidden=false;scrim.hidden=false; // 이제부터는 CSS(visibility·transform)가 감춘다
  const openSheet=link=>{
   if(link!==pinned)pinned=null;
@@ -38,9 +53,17 @@ if(sheet){
   const code=card.querySelector('.product-meta span').textContent.trim(),name=card.querySelector('h3').textContent.trim(),num=code.replace('PAGE_','');
   $('pv-code').textContent=code;$('pv-name').textContent=name;$('pv-num').textContent=num;
   $('pv-num').style.viewTransitionName='page-'+num; // 열려 있는 동안은 이 숫자가 그 이름을 갖는다
-  const webp=$('pv-webp'),img=$('pv-img');
-  if(webp)webp.srcset='assets/instagram-'+num+'.webp';
-  if(img){img.src='assets/instagram-'+num+'.jpg';img.alt=code+' '+name+' 콘셉트 연출'}
+  if(pvImg){
+   pvImg.alt=igAlts[num]||(code+' '+name+' 콘셉트 연출');
+   if(pvImg.dataset.page!==num||!pvImg.complete||!pvImg.naturalWidth){
+    const req=String(++sheetImgReq);
+    pvImg.dataset.req=req;
+    pvImg.dataset.page=num;
+    pvImg.classList.add('is-loading');
+    if(pvWebp)pvWebp.srcset='assets/instagram-'+num+'.webp';
+    pvImg.src='assets/instagram-'+num+'.jpg';
+   }
+  }
   const spec=$('pv-spec');
   if(spec){const vol=card.dataset.volume||'';spec.textContent=vol;spec.hidden=!vol}
   $('pv-scene').textContent=card.querySelector('.card-scene').textContent.trim();

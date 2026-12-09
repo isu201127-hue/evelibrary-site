@@ -1023,7 +1023,10 @@ header nav a[aria-current="page"]{background-size:100% 1px}
 .pv-sheet{width:min(100%,840px)}
 .pv-body{grid-template-columns:clamp(200px,28vw,252px) minmax(0,1fr);align-items:start;gap:1.5rem clamp(1.5rem,4vw,2.5rem)}
 .pv-visual{margin:0}
-.pv-visual img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:var(--paper);border:1px solid var(--line-soft)}
+.pv-visual picture{display:block;aspect-ratio:4/5;overflow:hidden;background:var(--paper);border:1px solid var(--line-soft)}
+.pv-visual img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity var(--t-quick) var(--ease)}
+.pv-visual img:not([src]){visibility:hidden}
+.pv-visual img.is-loading{opacity:0;transition:none}
 .pv-visual figcaption{margin:.5rem 0 0;font-size:.75rem;line-height:1.5;color:var(--muted)}
 .pv-info{min-width:0}
 .pv-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
