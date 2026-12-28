@@ -20,6 +20,11 @@ const sndB=$('.snd'),snd=(()=>{let ac=null,buf={},out,roomF,rollG,rollS,cur_=nul
   hush(h){if(ac&&on_)out.gain.setTargetAtTime(h?0:.9,ac.currentTime,h?.1:.4)}}})();
 sndB.addEventListener('click',()=>snd.toggle());document.addEventListener('visibilitychange',()=>{snd.hush(document.hidden);kick()});
 let sets=null,lits=null,life=0,lifeA=0,slow=0,cur=0,target=0,key='',max_=1.7,lit=-1,W5=[0,0,0,0,0],on=-1,hover=-1,quizzing=false,step=0,lastT=0;
+{const f=flash.getContext('2d');f.fillStyle='#fff';f.fillRect(0,0,512,512)}
+const SB=/SamsungBrowser/.test(navigator.userAgent);if(SB)document.documentElement.classList.add('samsung');
+const plane=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.className='sk2';draw(c.getContext('2d'),w,h);return c};
+const skin=(el,s,i)=>{if(!SB){el.style.backgroundImage=`url(${s})`;return}const put_=i=>{el.style.background='none';el.prepend(plane(i.naturalWidth,i.naturalHeight,(x,w,h)=>x.drawImage(i,0,0,w,h)))};if(i)return put_(i);const n=new Image();n.onload=()=>put_(n);n.src=s};
+if(SB){const g=$('.grain'),n=new Image(),u=getComputedStyle(g).backgroundImage.slice(5,-2);n.onload=()=>{g.style.background='none';g.prepend(plane(innerWidth+256,innerHeight+256,(x,w,h)=>{x.fillStyle=x.createPattern(n,'repeat');x.fillRect(0,0,w,h)}))};n.src=u}
 const cache={},lcache={};
 const Q=[];let flying=0;
 function pump(){while(flying<8&&Q.length){let k=0;for(let n=1;n<Q.length;n++)if(Q[n].p<Q[k].p)k=n;const q=Q.splice(k,1)[0];flying++;const end=()=>{flying--;q.ok(q.i);key='';kick();pump()};q.i.onload=end;q.i.onerror=()=>{if(q.t++<2){flying--;q.p+=1;Q.push(q);setTimeout(pump,600)}else end()};q.i.src=q.s}}
@@ -96,11 +101,11 @@ const toList=b=>scrollTo({top:film.offsetTop+(film.offsetHeight-innerHeight)*(.9
 document.querySelectorAll('nav a[href="#archive"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();toList(still?'auto':'smooth')}));
 $('header.main>a').addEventListener('click',e=>{e.preventDefault();if(view.classList.contains('on'))return shut();scrollTo({top:0,behavior:still?'auto':'smooth'})});
 
-const vc=view.querySelector('canvas'),vx=vc.getContext('2d'),deckEl=$('.deck'),wall=$('.wall'),walls=[...wall.children];WALLS.map((u,i)=>i===2&&tallQ.matches?WALL2T:u).forEach((u,i)=>im(u,7).done.then(()=>walls[i].style.backgroundImage=`url(${u})`));
+const vc=view.querySelector('canvas'),vx=vc.getContext('2d'),deckEl=$('.deck'),wall=$('.wall'),walls=[...wall.children];WALLS.map((u,i)=>i===2&&tallQ.matches?WALL2T:u).forEach((u,i)=>im(u,7).done.then(k=>skin(walls[i],u,k)));
 const sk=(o,t)=>`<svg class="sk" viewBox="0 -780 ${o.w} 980" style="width:${o.w/1000}em" aria-hidden="true"><path d="${o.d}"/></svg><span class="vh">${t}</span>`,pen=(x,o,X,Y,s)=>{x.save();x.translate(X,Y);x.scale(s/1000,s/1000);x.fill(new Path2D(o.d));x.restore()};
 const NOTES={'000':'밝은 베르가못 · 서늘한 백차 · 깨끗한 머스크','091':'주니퍼 · 바이올렛 잎 · 젖은 잉크','213':'공기 같은 나무 · 백지 · 마른 공기','523':'주니퍼 · 차가운 공기 · 시더우드','770':'아이리스 · 인화지 · 화이트 머스크'},notes=$('.notes');
 const deck=names.map((b,i)=>{const code=b.querySelector('b').textContent.slice(5),el=document.createElement('div');el.className='card';el.innerHTML='<div class="turn"><div class="face front"><div class="edge"></div><div class="print"><b></b><i lang="en"></i><p></p></div><div class="beam"></div></div><div class="face back"><div class="edge"></div></div></div>';
- el.querySelector('b').innerHTML=sk(SK[code].b,'PAGE_'+code);el.querySelector('i').innerHTML=sk(SK[code].i,b.querySelector('i').textContent);el.querySelector('p').textContent=b.querySelector('p').textContent;im(BACK[code],7).done.then(()=>el.querySelector('.back').style.backgroundImage=`url(${BACK[code]})`);el.setAttribute('role','button');el.tabIndex=-1;el.setAttribute('aria-label',`PAGE_${code} 카드 뒤집기`);deckEl.append(el);
+ el.querySelector('b').innerHTML=sk(SK[code].b,'PAGE_'+code);el.querySelector('i').innerHTML=sk(SK[code].i,b.querySelector('i').textContent);el.querySelector('p').textContent=b.querySelector('p').textContent;im(BACK[code],7).done.then(k=>skin(el.querySelector('.back'),BACK[code],k));if(SB)skin(el.querySelector('.front'),CARDIMG);el.setAttribute('role','button');el.tabIndex=-1;el.setAttribute('aria-label',`PAGE_${code} 카드 뒤집기`);deckEl.append(el);
  return{el,code,turn:el.querySelector('.turn'),print:el.querySelector('.print'),beam:el.querySelector('.beam'),ang:0,side:0,run:0}});
 let lift=null,busy=0,run=0,now=0,pos=0,open=false,from=null,box=null,gap=0,last=null,geo=null,solo=false;
 const lc={};
@@ -180,7 +185,7 @@ function startRead(e){if(busy)return;toEnd();run++;last=e.currentTarget;answers=
  ['get','save','share','tocard'].forEach(n=>B(n).hidden=true);document.body.classList.remove('top');document.body.classList.add('reading','viewing');quiz.parentNode.style.setProperty('--hy',sndB.getBoundingClientRect().top-headY+'px');view.classList.remove('passon','back-on','near');view.classList.add('on','read','ready');ask.querySelector('button').focus({preventScroll:true})}
 $('.start').addEventListener('click',startRead);
 const img=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
-let blob=null,url='';
+let blob=null,url='',PASS=null;
 async function makePass(){const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d'),row=[...document.querySelectorAll('.row')].find(r=>r.querySelector('b').textContent==='PAGE_'+picked);
  await document.fonts.load('40px EText','열람');
  const [paper,photo,mark,slog]=await Promise.all([img(CARDIMG),img(BACK[picked]),img(MARK),img(SLOGAN)]);
@@ -191,13 +196,14 @@ async function makePass(){const c=document.createElement('canvas');c.width=1080;
  x.fillStyle='#000022';pen(x,G.i,L-2,y,50);x.font='34px EText';x.fillText(row.querySelector('p').textContent,L,y+62);
  x.textAlign='right';x.font='28px EText';x.fillText('열람 '+today(),L+W,y);x.textAlign='left';
  x.drawImage(mark,L,1742,300,300*mark.height/mark.width);const sW=300;x.drawImage(slog,L,1796,sW,sW*slog.height/slog.width);
- blob=await new Promise(r=>c.toBlob(r,'image/png'));if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);return url}
+ c.className='sk2';PASS=c;blob=await new Promise(r=>c.toBlob(r,'image/png'));if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);return url}
 const fname=()=>`EVE_LIBRARY_PAGE_${picked}.png`,shareable=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([blob],fname(),{type:'image/png'})]}))}catch(e){return false}};
-B('get').addEventListener('click',async()=>{if(!picked)return;touched=1;run++;busy=0;const u=await makePass(),im=$('.pass img');im.src=u;im.alt=`PAGE_${picked} 열람증`;await im.decode().catch(()=>{});view.classList.add('passon');B('get').hidden=true;B('save').hidden=B('tocard').hidden=false;B('share').hidden=!shareable();B('save').focus({preventScroll:true})});
+B('get').addEventListener('click',async()=>{if(!picked)return;touched=1;run++;busy=0;const u=await makePass(),im=$('.pass img');im.src=u;if(SB){const o=$('.pass canvas');if(o)o.remove();im.before(PASS)}im.alt=`PAGE_${picked} 열람증`;await im.decode().catch(()=>{});view.classList.add('passon');B('get').hidden=true;B('save').hidden=B('tocard').hidden=false;B('share').hidden=!shareable();B('save').focus({preventScroll:true})});
 B('save').addEventListener('click',()=>{const a=document.createElement('a');a.href=url;a.download=fname();document.body.append(a);a.click();a.remove()});
 B('share').addEventListener('click',()=>navigator.share({files:[new File([blob],fname(),{type:'image/png'})]}).catch(()=>{}));
 B('tocard').addEventListener('click',()=>{view.classList.remove('passon');resetBar(1);const c=deck[now];rot(c,180);c.side=1;view.classList.add('back-on')});
 addEventListener('resize',()=>{if(view.classList.contains('on')){layout();frame(-1);if(!view.classList.contains('read')){spread_();wallAt(1)}}});
 addEventListener('scroll',kick,{passive:true});addEventListener('resize',size);tallQ.addEventListener('change',load);load();
+{const c=$('.paper').getContext('2d');c.fillStyle='#e9eef5';c.fillRect(0,0,512,512)}
 function fromHash(){const m=/^#(\d{3})$/.exec(location.hash),row=m&&names.find(b=>b.querySelector('b').textContent==='PAGE_'+m[1]);if(row){toList('auto');cur=target=.94;key='';kick();setTimeout(()=>openCard(row),250)}else if(/^#(collection|archive)$/.test(location.hash))toList('auto')}
 addEventListener('hashchange',fromHash);if(location.hash)addEventListener('load',()=>setTimeout(fromHash,60),{once:true});

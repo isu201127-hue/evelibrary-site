@@ -1,5 +1,6 @@
 @font-face{font-family:EText;src:url(text-regular.woff2) format("woff2");font-display:swap}
 @font-face{font-family:EMono;src:url(../fonts/EVEMono-Regular-latin.woff2) format("woff2");font-display:swap}
+@media (prefers-color-scheme:dark){:root{color-scheme:only light}}
 :root{color-scheme:only light;--ink:#000022;--steel:#7daed3;--hair:#c9caca;--pad:40px;--gap:24px}
 *{margin:0;padding:0;box-sizing:border-box}
 html{background:#efefef;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
