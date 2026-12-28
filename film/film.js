@@ -69,7 +69,7 @@ const head_=$('header.main');let headY=0;
 function toEnd(){if(film.getBoundingClientRect().bottom<innerHeight-1)scrollTo({top:film.offsetTop+film.offsetHeight-innerHeight,behavior:still?'auto':'smooth'})}
 function tick(now){raf=0;const dt=Math.min(60,now-lastT||16);lastT=now;const c0=cur;const r=film.getBoundingClientRect(),phone=tallQ.matches;target=clamp(-r.top/(r.height-innerHeight))*max_;const off=Math.min(0,Math.round(r.bottom-innerHeight));if(off!==headY){headY=off;head_.style.transform=off?`translateY(${off}px)`:''}
  cur+=(target-cur)*(still?1:.13);if(Math.abs(target-cur)<.0004)cur=target;
- if(!view.classList.contains('on')){const x=(cur-LISTAT)/(max_-LISTAT-.03);choose(hover>=0&&cur>.8?hover:x<0?-1:Math.min(5,Math.floor(x*6)))}
+ index.classList.toggle('hov',hover>=0);if(!view.classList.contains('on')){const x=(cur-LISTAT)/(max_-LISTAT-.03);choose(hover>=0&&cur>.8?hover:x<0?-1:Math.min(5,Math.floor(x*6)))}
  let moving=false;const k0=still?1:1-Math.exp(-dt/300);W5=W5.map((w,i)=>{const g=i===lit?1:0,n=w+(g-w)*k0;if(Math.abs(g-n)<.004)return g;moving=true;return n});
  snd.roll(cur<CUT+.04?Math.abs(cur-c0)/dt*16:0);
  const alive=cur>.9&&!document.hidden&&(!view.classList.contains('on')||view.classList.contains('read')),restA=seg(cur,.9,.95);
@@ -104,6 +104,7 @@ $('header.main>a').addEventListener('click',e=>{e.preventDefault();if(view.class
 const vc=view.querySelector('canvas'),vx=vc.getContext('2d'),deckEl=$('.deck'),wall=$('.wall'),walls=[...wall.children];WALLS.map((u,i)=>i===2&&tallQ.matches?WALL2T:u).forEach((u,i)=>im(u,7).done.then(k=>skin(walls[i],u,k)));
 const sk=(o,t)=>`<svg class="sk" viewBox="0 -780 ${o.w} 980" style="width:${o.w/1000}em" aria-hidden="true"><path d="${o.d}"/></svg><span class="vh">${t}</span>`,pen=(x,o,X,Y,s)=>{x.save();x.translate(X,Y);x.scale(s/1000,s/1000);x.fill(new Path2D(o.d));x.restore()};
 const NOTES={'000':'밝은 베르가못 · 서늘한 백차 · 깨끗한 머스크','091':'주니퍼 · 바이올렛 잎 · 젖은 잉크','213':'공기 같은 나무 · 백지 · 마른 공기','523':'주니퍼 · 차가운 공기 · 시더우드','770':'아이리스 · 인화지 · 화이트 머스크'},notes=$('.notes');
+const caption=c=>{notes.innerHTML='<p class="cap"><b></b><span></span></p><p class="kw"></p>';notes.querySelector('b').innerHTML=sk(SK[c.code].b,'PAGE_'+c.code);notes.querySelector('.cap>span').textContent=c.el.querySelector('.print p').textContent;notes.querySelector('.kw').textContent=NOTES[c.code];notes.style.marginTop=c.code==='770'?(tallQ.matches?'14px':'16px'):''};
 const deck=names.map((b,i)=>{const code=b.querySelector('b').textContent.slice(5),el=document.createElement('div');el.className='card';el.innerHTML='<div class="turn"><div class="face front"><div class="edge"></div><div class="print"><b></b><i lang="en"></i><p></p></div><div class="beam"></div></div><div class="face back"><div class="edge"></div></div></div>';
  el.querySelector('b').innerHTML=sk(SK[code].b,'PAGE_'+code);el.querySelector('i').innerHTML=sk(SK[code].i,b.querySelector('i').textContent);el.querySelector('p').textContent=b.querySelector('p').textContent;im(BACK[code],7).done.then(k=>skin(el.querySelector('.back'),BACK[code],k));if(SB)skin(el.querySelector('.front'),CARDIMG);el.setAttribute('role','button');el.tabIndex=-1;el.setAttribute('aria-label',`PAGE_${code} 카드 뒤집기`);deckEl.append(el);
  return{el,code,turn:el.querySelector('.turn'),print:el.querySelector('.print'),beam:el.querySelector('.beam'),ang:0,side:0,run:0}});
@@ -118,7 +119,7 @@ const liftH=(W,H)=>Math.max(H,tallQ.matches?W*1076/700:W/1.7918);
 function layout(){const d=Math.min(devicePixelRatio||1,2),W=innerWidth,H=view.clientHeight||innerHeight,phone=tallQ.matches;vc.width=W*d;vc.height=H*d;
  const h=liftH(W,H),w=h*1.7918,x=(W-w)/2,y=(H-h)/2;geo={h,w,x,y};from={x:x+RECT[0]*w,y:y+RECT[1]*h,w:RECT[2]*w,h:RECT[3]*h};
  wall.style.cssText+=`;left:${x}px;top:${y-h}px;width:${w}px;height:${2*h}px`;
- let ch=Math.min(H*(phone?.66:.72),800),cw=ch*.8;const mw=W*(phone?.78:.5);if(cw>mw){cw=mw;ch=cw/.8}
+ let ch=Math.min(H*(phone?.66:H<820?.65:.695),800),cw=ch*.8;const mw=W*(phone?.78:.5);if(cw>mw){cw=mw;ch=cw/.8}
  box={x:(W-cw)/2,y:(H-ch)/2-(phone?H*.025:H*.035),w:cw,h:ch};gap=cw*(phone?1.055:1.11);
  deck.forEach(c=>{c.el.style.width=cw+'px';c.el.style.height=ch+'px';c.el.style.setProperty('--w',cw+'px')});notes.style.top=box.y+ch+(phone?18:16)+'px'}
 const plate=im(PLATE,6);
@@ -132,7 +133,7 @@ function flip(c,to,ms=620){if(c===deck[now])snd.play('flick',.8,.95+Math.random(
 function hideDeck(){open=false;deckEl.classList.remove('open');deck.forEach(c=>{c.run++;c.el.style.transition='';c.el.style.opacity=0;c.el.style.pointerEvents='none';c.el.tabIndex=-1;rot(c,0);c.side=0;c.print.style.clipPath='inset(0)';c.beam.style.opacity=0;c.el.style.clipPath=''})}
 function ready(){deck.forEach((c,i)=>{c.el.style.pointerEvents=solo&&i!==now?'none':'auto';c.el.tabIndex=i===now?0:-1});deck[now].el.focus({preventScroll:true})}
 async function openCard(b,read){if(busy)return;toEnd();const fromQuiz=view.classList.contains('read');resetBar(read);busy=1;run++;last=read?$('.start'):b;solo=!!read;const id=run;now=names.indexOf(b);pos=now;const c=deck[now];loadLift();
- document.body.classList.remove('top');document.body.classList.add('viewing');layout();hideDeck();view.classList.remove('read','passon','back-on','near','ready');notes.textContent=NOTES[c.code];c.print.style.clipPath='inset(0 0 100% 0)';wallAt(0);wallMix();light(-1);
+ document.body.classList.remove('top');document.body.classList.add('viewing');layout();hideDeck();view.classList.remove('read','passon','back-on','near','ready');caption(c);c.print.style.clipPath='inset(0 0 100% 0)';wallAt(0);wallMix();light(-1);
  await plateReady();if(id!==run)return;const N=lift.length-1,F0=13,hand=!still&&lift.every(i=>i.complete&&i.naturalWidth);frame(hand?F0:-1);view.classList.add('on');if(fromQuiz)await wait(still?0:240);if(id!==run)return;
  if(hand){snd.play('pull',.75,1.5);await anim(HAND,t=>frame(Math.round(F0+(N-3-F0)*t)),grab);if(id!==run)return}
  place(c,0);c.el.style.zIndex=2;c.el.style.opacity=1;frame(-1);view.classList.add('near');light(now);c.side=1;view.classList.add('back-on');snd.play('scan',.6,1.7);snd.play('flick',.7,1,.12);c.beam.style.opacity=1;const run_=++c.run;
@@ -142,7 +143,7 @@ async function openCard(b,read){if(busy)return;toEnd();const fromQuiz=view.class
 const plateReady=()=>got(plate)?0:Promise.race([soon([plate]),wait(700)]);
 let slide=0;
 function go(i,v=0){if(!open||solo)return;i=Math.max(0,Math.min(4,i));const id=++slide,p0=pos,moved=i!==now;if(moved){snd.play('pull',.32,1.7);const o=deck[now];now=i;light(i);view.classList.remove('back-on');o.el.tabIndex=-1;if(o.side)flip(o,0,420)}
- const c=deck[now];setTimeout(()=>{if(deck[now]===c){notes.textContent=NOTES[c.code]}},moved?140:0);c.el.tabIndex=0;if(moved)c.el.focus({preventScroll:true});
+ const c=deck[now];setTimeout(()=>{if(deck[now]===c){caption(c)}},moved?140:0);c.el.tabIndex=0;if(moved)c.el.focus({preventScroll:true});
  anim(560,t=>{pos=p0+(i-p0)*t;spread_()},out,()=>id===slide&&open);if(moved)setTimeout(()=>{if(deck[now]===c&&!c.side&&!drag&&open)flip(c,1,560)},still?0:150)}
 async function shut(){if(!view.classList.contains('on'))return;if(view.classList.contains('read')||!open){run++;slide++;finish();return}
  open=false;run++;slide++;busy=1;light(-1);const id=run,c=deck[now],y0=dragY;dragY=0;view.classList.remove('ready','back-on','passon');deck.forEach((o,i)=>{if(i!==now){o.el.style.transition='opacity .25s';o.el.style.opacity=0}});c.el.style.transition='';c.el.style.opacity=1;
