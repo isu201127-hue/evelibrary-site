@@ -52,3 +52,5 @@ Cut down to the characters used on this site and renamed (2026-11-27), made with
 - EVEMono-Regular-latin.woff2, font name "EVE Mono": from IBM Plex Mono 2.3 Regular, latin subset (IBM Corp., IBMPlexMono-Regular-latin.woff2 listed above), renamed because "Plex" is a Reserved Font Name. Licence: LICENSE-IBMPLEXMONO.txt.
 - InstrumentSerif-Regular-latin.woff2, Gelasio-Regular-latin.woff2 and the 46 Noto Serif KR pieces that hold such characters: same names (no Reserved Font Name in their licences).
 The SHA256 lines above are those of the unmodified files. The licences are unchanged and stay next to the fonts.
+
+Home page (2026-12-28): film/text-regular.woff2 and film/text-medium.woff2, font name "EVE Sans", cut down from SUIT 2.040 Regular and Medium (same source and renaming as above) to the characters on that page. Licence: LICENSE-SUIT.txt.
